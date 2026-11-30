@@ -43,6 +43,7 @@ fun PersonalScreen(
     onAgregarEmpleadoClick: () -> Unit = {},
     onEditarEmpleadoClick: (Empleado) -> Unit = {},
     onAsignarMesasClick: (Empleado) -> Unit = {},
+    onVerMapaClick: () -> Unit = {},
     onNavegarA: (NavegacionItem) -> Unit = {},
     viewModel: PersonalViewModel = viewModel()
 ) {
@@ -66,6 +67,7 @@ fun PersonalScreen(
         onSolicitarBajaEmpleado = viewModel::onSolicitarBajaEmpleado,
         onCancelarBajaEmpleado = viewModel::onCancelarBajaEmpleado,
         onConfirmarBajaEmpleado = viewModel::onConfirmarBajaEmpleado,
+        onVerMapaClick = onVerMapaClick,
         onNavegarA = onNavegarA
     )
 }
@@ -83,6 +85,7 @@ fun PersonalContent(
     onSolicitarBajaEmpleado: (Empleado) -> Unit = {},
     onCancelarBajaEmpleado: () -> Unit = {},
     onConfirmarBajaEmpleado: () -> Unit = {},
+    onVerMapaClick: () -> Unit = {},
     onNavegarA: (NavegacionItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -105,10 +108,11 @@ fun PersonalContent(
                     .fillMaxSize()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-                // 1. Encabezado "Equipo de trabajo" + Resumen + Botón '+'
+                // 1. Encabezado "Equipo de trabajo" + Resumen + Botón Mapa + Botón '+'
                 PersonalHeader(
                     totalEmpleados = state.totalEmpleados,
-                    onAgregarEmpleadoClick = onAgregarEmpleadoClick
+                    onAgregarEmpleadoClick = onAgregarEmpleadoClick,
+                    onVerMapaClick = onVerMapaClick
                 )
 
                 Spacer(Modifier.height(20.dp))

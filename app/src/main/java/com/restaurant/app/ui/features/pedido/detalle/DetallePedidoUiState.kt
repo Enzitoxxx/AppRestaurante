@@ -4,8 +4,8 @@ import com.restaurant.app.domain.model.Pedido
 
 data class DetallePedidoUiState(
     val pedido: Pedido? = null,              // null mientras se carga
-    val nombreMesa: String = "",
-    val nombreCamarero: String = "",
+    val nombreMesa: String? = null,
+    val nombreCamarero: String? = null,
     val mostrarAnularSheet: Boolean = false,
     val motivoSeleccionado: String? = null,  // sin motivo elegido no se puede anular (RF15)
     val motivosAnulacion: List<String> = listOf(

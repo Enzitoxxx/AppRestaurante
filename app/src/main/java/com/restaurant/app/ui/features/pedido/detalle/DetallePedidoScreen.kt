@@ -99,6 +99,8 @@ fun DetallePedidoContent(
         maximumFractionDigits = 0
     }
     val pedido = state.pedido
+    val mesaTexto = state.nombreMesa ?: stringResource(R.string.pedido_sin_dato)
+    val camareroTexto = state.nombreCamarero ?: stringResource(R.string.pedido_sin_dato)
 
     Column(
         modifier = modifier
@@ -137,8 +139,8 @@ fun DetallePedidoContent(
                     Text(
                         text = stringResource(
                             R.string.detalle_comanda_header_subtitle,
-                            state.nombreMesa,
-                            state.nombreCamarero,
+                            mesaTexto,
+                            camareroTexto,
                             pedido.comensales
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -243,7 +245,7 @@ fun DetallePedidoContent(
     if (state.mostrarAnularSheet && pedido != null) {
         AnularPedidoBottomSheet(
             pedidoId = pedido.id,
-            nombreMesa = state.nombreMesa,
+            nombreMesa = mesaTexto,
             motivos = state.motivosAnulacion,
             motivoSeleccionado = state.motivoSeleccionado,
             onMotivoSelected = onMotivoSelected,

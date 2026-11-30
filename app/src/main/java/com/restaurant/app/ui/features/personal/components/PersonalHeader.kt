@@ -1,6 +1,7 @@
 package com.restaurant.app.ui.features.personal.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,11 +27,12 @@ import androidx.compose.ui.unit.dp
 import com.restaurant.app.R
 
 @Composable
-fun PersonalHeader (
-    totalEmpleados : Int,
-    onAgregarEmpleadoClick : () -> Unit,
+fun PersonalHeader(
+    totalEmpleados: Int,
+    onAgregarEmpleadoClick: () -> Unit,
+    onVerMapaClick: () -> Unit = {},
     modifier: Modifier = Modifier
-){
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -51,19 +54,45 @@ fun PersonalHeader (
             )
         }
 
-        IconButton(
-            onClick = onAgregarEmpleadoClick,
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = stringResource(R.string.personal_cd_agregar),
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(24.dp)
-            )
+            // Botón Mapa del Equipo
+            IconButton(
+                onClick = onVerMapaClick,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = CircleShape
+                    )
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Map,
+                    contentDescription = stringResource(R.string.personal_cd_ver_mapa),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            // Botón Agregar Empleado
+            IconButton(
+                onClick = onAgregarEmpleadoClick,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(R.string.personal_cd_agregar),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 }

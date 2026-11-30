@@ -3,11 +3,13 @@ package com.restaurant.app.data
 import android.content.Context
 import com.restaurant.app.data.datasource.local.AppDatabase
 import com.restaurant.app.data.repository.AuthRepositoryDatos
+import com.restaurant.app.data.repository.GeocodingRepositoryDatos
 import com.restaurant.app.data.repository.MesaRepositoryDatos
 import com.restaurant.app.data.repository.PedidoRepositoryDatos
 import com.restaurant.app.data.repository.PersonalRepositoryDatos
 import com.restaurant.app.data.repository.ProductoRepositoryDatos
 import com.restaurant.app.domain.repository.AuthRepository
+import com.restaurant.app.domain.repository.GeocodingRepository
 import com.restaurant.app.domain.repository.MesaRepository
 import com.restaurant.app.domain.repository.PedidoRepository
 import com.restaurant.app.domain.repository.PersonalRepository
@@ -42,7 +44,8 @@ object Repositorios {
     }
 
     val productos: ProductoRepository by lazy { ProductoRepositoryDatos(database.productoDao()) }
-    val mesas: MesaRepository by lazy { MesaRepositoryDatos() }
-    val personal: PersonalRepository by lazy { PersonalRepositoryDatos() }
+    val mesas: MesaRepository by lazy { MesaRepositoryDatos(database.mesaDao()) }
+    val personal: PersonalRepository by lazy { PersonalRepositoryDatos(database.empleadoDao()) }
     val pedidos: PedidoRepository by lazy { PedidoRepositoryDatos() }
+    val geocoding: GeocodingRepository by lazy { GeocodingRepositoryDatos() }
 }

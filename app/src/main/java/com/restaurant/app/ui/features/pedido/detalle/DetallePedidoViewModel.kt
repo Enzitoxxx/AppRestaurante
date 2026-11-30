@@ -39,8 +39,8 @@ class DetallePedidoViewModel(
             _uiState.update {
                 it.copy(
                     pedido = pedido,
-                    nombreMesa = mesa?.nombre.orEmpty(),
-                    nombreCamarero = empleado?.nombre.orEmpty()
+                    nombreMesa = mesa?.nombre,
+                    nombreCamarero = empleado?.nombre
                 )
             }
         }
@@ -60,7 +60,6 @@ class DetallePedidoViewModel(
     }
 
     fun onAbrirAnularSheet() {
-        // Cada vez que se abre, el motivo arranca sin elegir
         _uiState.update { it.copy(mostrarAnularSheet = true, motivoSeleccionado = null) }
     }
 
@@ -75,8 +74,8 @@ class DetallePedidoViewModel(
     fun onConfirmarAnulacion() {
         val state = _uiState.value
         val pedido = state.pedido ?: return
-        val motivo = state.motivoSeleccionado ?: return          // RF15: sin motivo no se anula
-        if (state.estaProcesando || !pedido.estado.estaAbierto) return  // RF15: solo pedidos abiertos
+        val motivo = state.motivoSeleccionado ?: return
+        if (state.estaProcesando || !pedido.estado.estaAbierto) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(estaProcesando = true, mostrarAnularSheet = false) }
@@ -87,7 +86,6 @@ class DetallePedidoViewModel(
     }
 
     private companion object {
-        // TODO: tomar el usuario de la sesión cuando el login esté conectado (RF01 y RF04)
         const val USUARIO_ACTUAL = "Administrador"
     }
 }

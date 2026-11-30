@@ -32,8 +32,8 @@ import java.util.Locale
 @Composable
 fun PedidoCard(
     pedido: Pedido,
-    nombreMesa: String,
-    nombreCamarero: String,
+    nombreMesa: String?,
+    nombreCamarero: String?,
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -41,6 +41,8 @@ fun PedidoCard(
         maximumFractionDigits = 0
     }
     val estilo = pedido.estado.estilo()
+    val mesaTexto = nombreMesa ?: stringResource(R.string.pedido_sin_dato)
+    val camareroTexto = nombreCamarero ?: stringResource(R.string.pedido_sin_dato)
 
     Card(
         onClick = onClick,
@@ -61,7 +63,7 @@ fun PedidoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.comandas_pedido_mesa, pedido.id, nombreMesa),
+                    text = stringResource(R.string.comandas_pedido_mesa, pedido.id, mesaTexto),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -85,7 +87,7 @@ fun PedidoCard(
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = stringResource(R.string.comandas_camarero, nombreCamarero),
+                text = stringResource(R.string.comandas_camarero, camareroTexto),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

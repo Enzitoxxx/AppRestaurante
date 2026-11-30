@@ -66,6 +66,8 @@ fun EmpleadoFormScreen(
         onNombreChange = viewModel::onNombreChange,
         onTelefonoChange = viewModel::onTelefonoChange,
         onCorreoChange = viewModel::onCorreoChange,
+        onDireccionChange = viewModel::onDireccionChange,
+        onBuscarCoordenadasClick = viewModel::onBuscarCoordenadasClick,
         onRolChange = viewModel::onRolChange,
         onTurnoChange = viewModel::onTurnoChange,
         onAsignacionChange = viewModel::onAsignacionChange,
@@ -85,6 +87,8 @@ fun EmpleadoFormContent(
     onNombreChange: (String) -> Unit,
     onTelefonoChange: (String) -> Unit,
     onCorreoChange: (String) -> Unit,
+    onDireccionChange: (String) -> Unit = {},
+    onBuscarCoordenadasClick: () -> Unit = {},
     onRolChange: (String) -> Unit,
     onTurnoChange: (String) -> Unit = {},
     onAsignacionChange: (String) -> Unit = {},
@@ -117,12 +121,14 @@ fun EmpleadoFormContent(
 
             Spacer(Modifier.height(20.dp))
 
-            // 2. Campos del Formulario (Nombre, Teléfono, Correo, Rol, Turno, Asignación)
+            // 2. Campos del Formulario (Nombre, Teléfono, Correo, Dirección, Rol, Turno, Asignación)
             EmpleadoFormFields(
                 state = state,
                 onNombreChange = onNombreChange,
                 onTelefonoChange = onTelefonoChange,
                 onCorreoChange = onCorreoChange,
+                onDireccionChange = onDireccionChange,
+                onBuscarCoordenadasClick = onBuscarCoordenadasClick,
                 onRolChange = onRolChange,
                 onTurnoChange = onTurnoChange,
                 onAsignacionChange = onAsignacionChange
@@ -167,6 +173,9 @@ private fun EmpleadoFormScreenPreview() {
                 nombre = "Camila Gómez",
                 telefono = "+54 9 11 2345-6789",
                 correo = "camila@labuenamesa.com.ar",
+                direccion = "Av. Corrientes 1234, CABA",
+                latitud = -34.6037,
+                longitud = -58.3816,
                 rol = "Camarero / Mozo",
                 turno = "Turno Noche",
                 asignacion = "Salón Principal",

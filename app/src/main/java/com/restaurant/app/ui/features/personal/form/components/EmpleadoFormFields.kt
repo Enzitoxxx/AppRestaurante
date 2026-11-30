@@ -2,13 +2,21 @@ package com.restaurant.app.ui.features.personal.form.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -19,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,6 +43,8 @@ fun EmpleadoFormFields(
     onNombreChange: (String) -> Unit,
     onTelefonoChange: (String) -> Unit,
     onCorreoChange: (String) -> Unit,
+    onDireccionChange: (String) -> Unit = {},
+    onBuscarCoordenadasClick: () -> Unit = {},
     onRolChange: (String) -> Unit,
     onTurnoChange: (String) -> Unit = {},
     onAsignacionChange: (String) -> Unit = {},
@@ -46,7 +57,6 @@ fun EmpleadoFormFields(
     val roles = listOf("Camarero / Mozo", "Cocinero", "Bartender")
     val turnos = listOf("Turno Mañana", "Turno Tarde", "Turno Noche", "Turno Cortado")
 
-    // Opciones de Asignación / Zona dinámicas según el Rol elegido
     val asignaciones = when {
         state.rol.contains("Camarer", ignoreCase = true) || state.rol.contains("Mozo", ignoreCase = true) -> {
             listOf("Salón Principal", "Patio / Terraza")
@@ -65,7 +75,7 @@ fun EmpleadoFormFields(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. NOMBRE Y APELLIDO (Reutilizando AppTextField)
+        // 1. NOMBRE Y APELLIDO
         AppTextField(
             label = stringResource(R.string.empleado_form_label_nombre),
             value = state.nombre,
@@ -78,7 +88,7 @@ fun EmpleadoFormFields(
             )
         )
 
-        // 2. TELÉFONO MÓVIL (Reutilizando AppTextField)
+        // 2. TELÉFONO MÓVIL
         AppTextField(
             label = stringResource(R.string.empleado_form_label_telefono),
             value = state.telefono,
@@ -91,7 +101,7 @@ fun EmpleadoFormFields(
             )
         )
 
-        // 3. CORREO ELECTRÓNICO (Reutilizando AppTextField)
+        // 3. CORREO ELECTRÓNICO
         AppTextField(
             label = stringResource(R.string.empleado_form_label_correo),
             value = state.correo,
@@ -100,11 +110,91 @@ fun EmpleadoFormFields(
             enabled = !state.estaCargando,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Done
+                imeAction = ImeAction.Next
             )
         )
 
-        // 4. ROL ASIGNADO (Dropdown Selector)
+        // 4. DIRECCIÓN Y GEOCODIFICACIÓN DE COORDENADAS (Opcional)
+        Column {
+            AppTextField(
+                label = stringResource(R.string.empleado_form_label_direccion),
+                value = state.direccion,
+                onValueChange = onDireccionChange,
+                enabled = !state.estaCargando && !state.estaBuscandoCoordenadas,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done
+                )
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedButton(
+                onClick = onBuscarCoordenadasClick,
+                enabled = !state.estaCargando && !state.estaBuscandoCoordenadas && state.direccion.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (state.estaBuscandoCoordenadas) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = colors.primary
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.empleado_form_geocoding_buscando),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.MyLocation,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.empleado_form_btn_buscar_coordenadas),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+
+            // Muestra las coordenadas y el minimapa si la búsqueda fue exitosa
+            if (state.latitud != null && state.longitud != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        R.string.empleado_form_coordenadas_obtenidas,
+                        state.latitud,
+                        state.longitud
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.primary
+                )
+
+                Spacer(Modifier.height(8.dp))
+                MiniMapaUbicacion(
+                    latitud = state.latitud,
+                    longitud = state.longitud,
+                    nombre = state.nombre,
+                    iniciales = if (state.nombre.isNotBlank()) state.nombre.take(2).uppercase() else "EM",
+                    estaActivo = state.estaActivo
+                )
+            }
+
+            // Muestra mensaje de error de geocodificación si falló
+            state.errorGeocoding?.let { errorRes ->
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(errorRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.error
+                )
+            }
+        }
+
+        // 5. ROL ASIGNADO (Dropdown Selector)
         ExposedDropdownMenuBox(
             expanded = expandidoRol,
             onExpandedChange = { expandidoRol = !expandidoRol },
@@ -142,7 +232,7 @@ fun EmpleadoFormFields(
             }
         }
 
-        // 5. TURNO DE TRABAJO (Dropdown Selector)
+        // 6. TURNO DE TRABAJO (Dropdown Selector)
         ExposedDropdownMenuBox(
             expanded = expandidoTurno,
             onExpandedChange = { expandidoTurno = !expandidoTurno },
@@ -180,7 +270,7 @@ fun EmpleadoFormFields(
             }
         }
 
-        // 6. ZONA / ESTACIÓN DE TRABAJO (Dropdown Selector)
+        // 7. ZONA / ESTACIÓN DE TRABAJO (Dropdown Selector)
         ExposedDropdownMenuBox(
             expanded = expandidoAsignacion,
             onExpandedChange = { expandidoAsignacion = !expandidoAsignacion },

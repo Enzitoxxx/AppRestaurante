@@ -73,7 +73,7 @@ fun EmpleadoCard(
             }
             Spacer(Modifier.width(14.dp))
 
-            // Información del empleado (nombre, rol y asignación)
+            // Información del empleado (nombre, rol, asignación, dirección y coordenadas)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = empleado.nombre,
@@ -89,6 +89,24 @@ fun EmpleadoCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (empleado.direccion.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = empleado.direccion,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (empleado.latitud != null && empleado.longitud != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "📍 ${"%.4f".format(empleado.latitud)}, ${"%.4f".format(empleado.longitud)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             // Badge de Estado (Activo / Inactivo) y botones de acción
@@ -119,7 +137,6 @@ fun EmpleadoCard(
 
                 // Botones: Silla (Asignar Mesas), Lápiz (Editar Datos) y Tacho (Baja)
                 Row {
-                    // Muestra el icono de Silla 🪑 solo si el rol es Camarero/Mozo
                     val esCamarero = empleado.rol.contains("Camarer", ignoreCase = true) ||
                             empleado.rol.contains("Mozo", ignoreCase = true)
 

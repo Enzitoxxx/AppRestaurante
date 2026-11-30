@@ -7,8 +7,11 @@ data class Empleado(
     val turno: String,         // Ej: Turno Mañana, Turno Tarde, Turno Noche, Turno Cortado
     val asignacion: String,    // Ej: Salón Principal, Patio / Terraza, Barra, Cocina
     val estaActivo: Boolean = true,
-    val telefono : String = "",
-    val correo : String = ""
+    val telefono: String = "",
+    val correo: String = "",
+    val direccion: String = "",
+    val latitud: Double? = null,
+    val longitud: Double? = null
 ) {
     // Propiedad calculada para obtener las iniciales del nombre (Ej: Enzo Vallejos -> EV)
     val iniciales: String

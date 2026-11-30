@@ -149,6 +149,16 @@
     <string name="personal_estado_activo">Activo</string>
     <string name="personal_estado_inactivo">Inactivo</string>
     <string name="personal_cd_agregar">Agregar empleado</string>
+    <string name="personal_cd_ver_mapa">Ver mapa del equipo</string>
+
+    <!-- Mapa del equipo -->
+    <string name="mapa_equipo_titulo">Mapa del equipo</string>
+    <string name="mapa_equipo_subtitulo_formato">%1$d de %2$d empleados con ubicación</string>
+    <string name="mapa_equipo_sin_empleados">Ningún empleado tiene ubicación todavía</string>
+    <string name="mapa_equipo_btn_editar">Editar empleado</string>
+    <string name="filtro_estado_todos">Todos</string>
+    <string name="filtro_estado_activos">Activos</string>
+    <string name="filtro_estado_inactivos">Inactivos</string>
 
     <!-- Alta / Edición Empleado -->
     <string name="empleado_form_titulo_nuevo">Registrar Empleado</string>
@@ -156,6 +166,14 @@
     <string name="empleado_form_label_nombre">NOMBRE Y APELLIDO</string>
     <string name="empleado_form_label_telefono">TELÉFONO MÓVIL</string>
     <string name="empleado_form_label_correo">CORREO ELECTRÓNICO</string>
+    <string name="empleado_form_label_direccion">DIRECCIÓN (OPCIONAL)</string>
+    <string name="empleado_form_btn_buscar_coordenadas">Buscar coordenadas</string>
+    <string name="empleado_form_coordenadas_obtenidas">Coordenadas: %1$.5f, %2$.5f</string>
+    <string name="empleado_form_geocoding_buscando">Buscando coordenadas…</string>
+    <string name="geocoding_error_sin_resultados">No se encontraron coordenadas para la dirección ingresada.</string>
+    <string name="geocoding_error_sin_conexion">Sin conexión a internet. Verificá tu red e intentalo de nuevo.</string>
+    <string name="geocoding_error_token_invalido">Configuración de token inválida o no autorizada.</string>
+    <string name="geocoding_error_servicio_no_disponible">El servicio de localización no está disponible temporalmente.</string>
     <string name="empleado_form_label_rol">ROL ASIGNADO</string>
     <string name="empleado_form_label_turno">TURNO DE TRABAJO</string>
     <string name="empleado_form_label_asignacion">ZONA / ESTACIÓN DE TRABAJO</string>
@@ -208,6 +226,7 @@
     <string name="comandas_pedido_mesa">Pedido #%1$s · %2$s</string>
     <string name="comandas_camarero">Camarero/a: %1$s</string>
     <string name="comandas_items_hora">%1$d ítems · %2$s hs</string>
+    <string name="pedido_sin_dato">\u2014</string>
 
     <string name="pedidos_filtro_todos">Todos</string>
     <string name="pedidos_filtro_abiertos">Abiertos</string>

@@ -10,6 +10,12 @@ import com.restaurant.app.data.datasource.local.entity.UsuarioEntity
  * la primera vez que se crea la base de datos en el dispositivo (mediante el callback `onCreate`).
  * Más adelante, en un entorno de producción, la información inicial provendrá directamente
  * de la API remota (Retrofit).
+ *
+ * ORDEN DE INSERCIÓN RIGUROSO POR CLAVE FORÁNEA:
+ * 1. Usuarios.
+ * 2. Empleados (deben existir antes que las mesas para permitir la referencia `empleadoAsignadoId`).
+ * 3. Mesas (tienen clave foránea `foreignKey` hacia `empleados.id`).
+ * 4. Productos.
  */
 fun cargarDatosIniciales(db: SupportSQLiteDatabase) {
     // 1. Usuarios iniciales de prueba (Lucía Fernández e Usuario Inactivo)
@@ -46,7 +52,154 @@ fun cargarDatosIniciales(db: SupportSQLiteDatabase) {
         )
     )
 
-    // 2. Productos iniciales de prueba para la Carta
+    // 2. Empleados iniciales de prueba (deben existir ANTES que las mesas que lo referencian)
+    val sqlEmpleado = """
+        INSERT INTO empleados (id, nombre, rol, turno, asignacion, estaActivo, telefono, correo, direccion, latitud, longitud)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """.trimIndent()
+
+    db.execSQL(
+        sqlEmpleado,
+        arrayOf<Any?>(
+            "1",
+            "Lisandro Aráoz",
+            "Cocinero",
+            "Turno Mañana",
+            "Cocina",
+            1, // estaActivo = true
+            "+54 9 381 555-0101",
+            "lisandro@labuenamesa.com.ar",
+            "",
+            null,
+            null
+        )
+    )
+
+    db.execSQL(
+        sqlEmpleado,
+        arrayOf<Any?>(
+            "2",
+            "Camila Gómez",
+            "Camarero / Mozo",
+            "Turno Noche",
+            "Salón Principal",
+            1, // estaActivo = true
+            "+54 9 11 2345-6789",
+            "camila@labuenamesa.com.ar",
+            "",
+            null,
+            null
+        )
+    )
+
+    db.execSQL(
+        sqlEmpleado,
+        arrayOf<Any?>(
+            "3",
+            "Carlos Paz",
+            "Bartender",
+            "Turno Noche",
+            "Barra",
+            0, // estaActivo = false
+            "+54 9 381 555-0103",
+            "carlos@labuenamesa.com.ar",
+            "",
+            null,
+            null
+        )
+    )
+
+    // 3. Mesas iniciales de prueba (las mesas 2 y 3 referencian al empleado id "2")
+    val sqlMesa = """
+        INSERT INTO mesas (id, numero, zona, capacidadPersonas, estado, empleadoAsignadoId, consumoTotal, detalleEstado)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """.trimIndent()
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "1",
+            1,
+            "Salon",
+            4,
+            "LIBRE",
+            null,
+            null,
+            "Sin comanda"
+        )
+    )
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "2",
+            2,
+            "Salon",
+            2,
+            "OCUPADA",
+            "2", // Camila Gómez
+            18200.0,
+            null
+        )
+    )
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "3",
+            3,
+            "Salon",
+            4,
+            "OCUPADA",
+            "2", // Camila Gómez
+            28600.0,
+            null
+        )
+    )
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "4",
+            4,
+            "Salon",
+            4,
+            "CUENTA",
+            null,
+            34100.0,
+            "Esperando ticket"
+        )
+    )
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "5",
+            5,
+            "Patio",
+            2,
+            "LIBRE",
+            null,
+            null,
+            null
+        )
+    )
+
+    db.execSQL(
+        sqlMesa,
+        arrayOf<Any?>(
+            "6",
+            6,
+            "Patio",
+            6,
+            "OCUPADA",
+            null,
+            42000.0,
+            null
+        )
+    )
+
+    // 4. Productos iniciales de prueba para la Carta
     val sqlProducto = """
         INSERT INTO productos (id, nombre, categoria, area, precio, estadoDisponible, estadoTexto, descripcion, estaDadoDeBaja)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)

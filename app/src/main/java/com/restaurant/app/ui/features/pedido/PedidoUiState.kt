@@ -11,8 +11,8 @@ data class PedidoUiState(
     val filtroFecha: FiltroFecha = FiltroFecha.TODAS,
     val busqueda: String = ""
 ) {
-    fun nombreMesa(pedido: Pedido): String = nombresMesa[pedido.mesaId].orEmpty()
-    fun nombreCamarero(pedido: Pedido): String = nombresEmpleados[pedido.empleadoId].orEmpty()
+    fun nombreMesa(pedido: Pedido): String? = nombresMesa[pedido.mesaId]
+    fun nombreCamarero(pedido: Pedido): String? = nombresEmpleados[pedido.empleadoId]
 
     /** Aplica el filtro de estado, filtro de fecha y la búsqueda por mesa o camarero; los más nuevos primero. */
     val pedidosFiltrados: List<Pedido>
@@ -23,9 +23,11 @@ data class PedidoUiState(
                 .filter { filtro.acepta(it) }
                 .filter { filtroFecha.acepta(it, ahora) }
                 .filter {
+                    val mesaTexto = nombreMesa(it) ?: ""
+                    val camareroTexto = nombreCamarero(it) ?: ""
                     texto.isEmpty() ||
-                            nombreMesa(it).contains(texto, ignoreCase = true) ||
-                            nombreCamarero(it).contains(texto, ignoreCase = true)
+                            mesaTexto.contains(texto, ignoreCase = true) ||
+                            camareroTexto.contains(texto, ignoreCase = true)
                 }
                 .sortedByDescending { it.fecha }
         }

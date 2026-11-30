@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.restaurant.app.R
 import com.restaurant.app.data.Repositorios
 import com.restaurant.app.domain.model.Empleado
+import com.restaurant.app.domain.model.ErrorGeocoding
+import com.restaurant.app.domain.repository.GeocodingRepository
 import com.restaurant.app.domain.repository.MesaRepository
 import com.restaurant.app.domain.repository.PersonalRepository
 import kotlinx.coroutines.channels.Channel
@@ -20,12 +22,14 @@ import java.util.UUID
 /*
     1. Recibe los cambios de cada campo y genera el usuario a partir del nombre.
     2. En modo Edición, carga el empleado desde el repositorio.
-    3. Valida: nombre y teléfono obligatorios, correo válido y no repetido .
-    4. Guarda en el repositorio (alta o edición) y avisa con EmpleadoFormEvent.
+    3. Permite buscar coordenadas geográficas (latitud, longitud) utilizando GeocodingRepository (Mapbox).
+    4. Valida: nombre y teléfono obligatorios, correo válido y no repetido.
+    5. Guarda en el repositorio (alta o edición) y avisa con EmpleadoFormEvent.
 */
 class EmpleadoFormViewModel(
     private val repositorio: PersonalRepository = Repositorios.personal,
-    private val mesaRepository: MesaRepository = Repositorios.mesas
+    private val mesaRepository: MesaRepository = Repositorios.mesas,
+    private val geocodingRepository: GeocodingRepository = Repositorios.geocoding
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EmpleadoFormUiState())
@@ -34,12 +38,10 @@ class EmpleadoFormViewModel(
     private val _events = Channel<EmpleadoFormEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    // null = empleado nuevo. Con valor = el empleado que se está editando.
     private var empleadoOriginal: Empleado? = null
 
-    // modo edicion: busca el empleado en el repositorio y precarga el formulario
     fun cargarEmpleado(id: String) {
-        if (empleadoOriginal?.id == id) return   // ya se cargó: no pisar lo que el usuario edita
+        if (empleadoOriginal?.id == id) return
         viewModelScope.launch {
             val empleado = repositorio.obtenerEmpleado(id) ?: return@launch
             empleadoOriginal = empleado
@@ -48,6 +50,9 @@ class EmpleadoFormViewModel(
                     nombre = empleado.nombre,
                     telefono = empleado.telefono,
                     correo = empleado.correo,
+                    direccion = empleado.direccion,
+                    latitud = empleado.latitud,
+                    longitud = empleado.longitud,
                     rol = empleado.rol,
                     turno = empleado.turno,
                     asignacion = empleado.asignacion,
@@ -77,6 +82,59 @@ class EmpleadoFormViewModel(
 
     fun onCorreoChange(value: String) {
         _uiState.update { it.copy(correo = value, errorCorreo = null) }
+    }
+
+    fun onDireccionChange(value: String) {
+        // Al modificar el texto de la dirección se limpian las coordenadas previas
+        _uiState.update {
+            it.copy(
+                direccion = value,
+                latitud = null,
+                longitud = null,
+                errorGeocoding = null
+            )
+        }
+    }
+
+    fun onBuscarCoordenadasClick() {
+        val state = _uiState.value
+        val direccion = state.direccion.trim()
+
+        if (direccion.isBlank() || state.estaBuscandoCoordenadas) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(estaBuscandoCoordenadas = true, errorGeocoding = null) }
+
+            val resultado = geocodingRepository.buscarCoordenadas(direccion)
+
+            _uiState.update { it.copy(estaBuscandoCoordenadas = false) }
+
+            resultado.onSuccess { coordenadas ->
+                _uiState.update {
+                    it.copy(
+                        direccion = coordenadas.direccionCompleta,
+                        latitud = coordenadas.latitud,
+                        longitud = coordenadas.longitud,
+                        errorGeocoding = null
+                    )
+                }
+            }.onFailure { error ->
+                val stringRes = when (error) {
+                    is ErrorGeocoding.SinResultados -> R.string.geocoding_error_sin_resultados
+                    is ErrorGeocoding.SinConexion -> R.string.geocoding_error_sin_conexion
+                    is ErrorGeocoding.TokenInvalido -> R.string.geocoding_error_token_invalido
+                    is ErrorGeocoding.ServicioNoDisponible -> R.string.geocoding_error_servicio_no_disponible
+                    else -> R.string.geocoding_error_servicio_no_disponible
+                }
+                _uiState.update {
+                    it.copy(
+                        latitud = null,
+                        longitud = null,
+                        errorGeocoding = stringRes
+                    )
+                }
+            }
+        }
     }
 
     fun onRolChange(value: String) {
@@ -134,16 +192,17 @@ class EmpleadoFormViewModel(
 
             val original = empleadoOriginal
             val empleado = original?.copy(
-                // Edición: cambia lo del formulario y conserva el id y si está activo
                 nombre = nombre,
                 telefono = telefono,
                 correo = correo,
+                direccion = state.direccion.trim(),
+                latitud = state.latitud,
+                longitud = state.longitud,
                 rol = state.rol,
                 turno = state.turno,
                 asignacion = state.asignacion,
                 estaActivo = state.estaActivo
             ) ?: Empleado(
-                // Alta: empleado nuevo, activo y con id nuevo
                 id = UUID.randomUUID().toString(),
                 nombre = nombre,
                 rol = state.rol,
@@ -151,7 +210,10 @@ class EmpleadoFormViewModel(
                 asignacion = state.asignacion,
                 estaActivo = true,
                 telefono = telefono,
-                correo = correo
+                correo = correo,
+                direccion = state.direccion.trim(),
+                latitud = state.latitud,
+                longitud = state.longitud
             )
 
             repositorio.guardarEmpleado(empleado)
@@ -162,12 +224,10 @@ class EmpleadoFormViewModel(
         }
     }
 
-    // Devuelve el id del texto de error, o null si el correo es válido
     private suspend fun validarCorreo(correo: String): Int? {
         if (correo.isBlank()) return R.string.empleado_form_error_correo
         if (!EMAIL_REGEX.matches(correo)) return R.string.login_error_email_invalid
 
-        // No repetido: ningún OTRO empleado puede tener ese correo
         val empleados = repositorio.observarPersonal().first()
         val repetido = empleados.any {
             it.correo.equals(correo, ignoreCase = true) && it.id != empleadoOriginal?.id
@@ -175,13 +235,12 @@ class EmpleadoFormViewModel(
         return if (repetido) R.string.empleado_form_error_correo_repetido else null
     }
 
-    // Si cambió de zona, de rol o se desactivó, se le quitan las mesas que ya no le corresponden
     private suspend fun actualizarMesasDelEmpleado(empleado: Empleado) {
         val atiendeMesas = empleado.estaActivo && empleado.atiendeMesas
         when {
-            !atiendeMesas -> mesaRepository.liberarMesasFueraDeZona(empleado.id, null)   // se le quitan todas
+            !atiendeMesas -> mesaRepository.liberarMesasFueraDeZona(empleado.id, null)
             empleado.zonaMesas != null ->
-                mesaRepository.liberarMesasFueraDeZona(empleado.id, empleado.zonaMesas)  // se le quitan las de otra zona
+                mesaRepository.liberarMesasFueraDeZona(empleado.id, empleado.zonaMesas)
         }
     }
 

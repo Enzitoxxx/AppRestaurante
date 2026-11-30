@@ -18,6 +18,7 @@ import com.restaurant.app.ui.features.mesa.MesaFormScreen
 import com.restaurant.app.ui.features.personal.PersonalScreen
 import com.restaurant.app.ui.features.personal.asignacion.AsignacionMesasScreen
 import com.restaurant.app.ui.features.personal.form.EmpleadoFormScreen
+import com.restaurant.app.ui.features.personal.mapa.MapaEquipoScreen
 import com.restaurant.app.ui.features.producto.ProductoScreen
 import com.restaurant.app.ui.features.registro.RegistroScreen
 import com.restaurant.app.ui.features.salon.SalonScreen
@@ -207,6 +208,9 @@ fun AppNavHost() {
                     onAsignarMesasClick = { empleado ->
                         backStack.add(Screen.AsignacionMesas(empleadoId = empleado.id))
                     },
+                    onVerMapaClick = {
+                        backStack.add(Screen.MapaEquipo)
+                    },
                     onNavegarA = { item ->
                         when (item) {
                             NavegacionItem.Carta -> backStack.add(Screen.Carta)
@@ -215,6 +219,16 @@ fun AppNavHost() {
                             NavegacionItem.Inicio -> backStack.add(Screen.Home)
                             NavegacionItem.Personal -> { /* Ya estamos aquí */ }
                         }
+                    }
+                )
+            }
+
+            // Pantalla Mapa del Equipo
+            entry<Screen.MapaEquipo> {
+                MapaEquipoScreen(
+                    onVolverClick = { backStack.removeLastOrNull() },
+                    onEditarEmpleadoClick = { empleadoId ->
+                        backStack.add(Screen.EmpleadoForm(empleadoId = empleadoId))
                     }
                 )
             }

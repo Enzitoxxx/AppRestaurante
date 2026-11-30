@@ -3,8 +3,6 @@ package com.restaurant.app.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-//Las rutas se definen como data class o data object
-// data class ->
 @Serializable
 sealed interface Screen : NavKey {
 
@@ -15,12 +13,13 @@ sealed interface Screen : NavKey {
     data object Login : Screen
 
     @Serializable
-    data object Registro : Screen //Le dice a la app que existe una pantalla mas, en este caso la pantalla del registro
+    data object Registro : Screen
 
     @Serializable
     data object RecuperarContrasena : Screen
+
     @Serializable
-    data object Home : Screen   // provisorio, hasta armar el panel del administrador
+    data object Home : Screen
 
     @Serializable
     data object Mas : Screen
@@ -36,10 +35,6 @@ sealed interface Screen : NavKey {
     @Serializable
     data object Carta : Screen
 
-    /*
-       Si productoId == null ➔ Modo Alta ("Nuevo producto").
-       Si productoId trae un ID ➔ Modo Edición ("Editar producto").
-    */
     @Serializable
     data class ProductoForm(
         val productoId: String? = null
@@ -50,6 +45,9 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Personal : Screen
+
+    @Serializable
+    data object MapaEquipo : Screen
 
     @Serializable
     data class MesaForm(
@@ -74,26 +72,3 @@ sealed interface Screen : NavKey {
         val pedidoId: String
     ) : Screen
 }
-
-/*
-Este archivo define las pantalas a las que podemos navegar dentro de
-la aplicacion.
-EJ: iniciar en Splash, pasar al login y despues ir al panel principal
-
-Dentro declaramos las pantallas:
-@Serializable
-data object Splash : Screen
-
-Esto crea una pantalla identificada como Splash. (lo mismo ocurre con las demas)
-- Por que data object?
-porque cada pantalla se representa con un objeto unico.
-
-
-"NavKey" Screen adopta el contrado de NavKey.
-para que? para que navigation 3 reconozca los objetos, Spash, Login,
-Home y los que pongamos alli, como identificadores validos para navegar
-
-
-Screen.kt identifica las pantallas disponibles;
-AppNavHost.kt define qué mostrar y cómo navegar entre ellas. Son partes distintas que trabajan juntas.
-*/
