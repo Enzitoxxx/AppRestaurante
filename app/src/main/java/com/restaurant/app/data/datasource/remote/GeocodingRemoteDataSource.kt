@@ -23,4 +23,12 @@ class GeocodingRemoteDataSource(
         }
         return apiService.buscar(direccion = direccion, token = token)
     }
+
+    suspend fun reverse(latitud: Double, longitud: Double): GeocodingResponseDto {
+        val token = BuildConfig.MAPBOX_ACCESS_TOKEN
+        if (token.isBlank() || token == "SIN_TOKEN" || token == "PEGAR_AQUI_EL_TOKEN") {
+            throw ErrorGeocoding.TokenInvalido
+        }
+        return apiService.reverse(longitud = longitud, latitud = latitud, token = token)
+    }
 }

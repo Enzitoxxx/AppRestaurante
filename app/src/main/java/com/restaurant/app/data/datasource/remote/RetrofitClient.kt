@@ -7,12 +7,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/*
- * CLIENTE RETROFIT (Capa data/datasource/remote).
- *
- * Configura OkHttpClient con timeouts de 15 segundos e interceptor de logs de red (HttpLoggingInterceptor).
- * Construye la instancia Singleton de Retrofit apuntando a la URL base de Mapbox.
- */
+
 object RetrofitClient {
 
     private const val BASE_URL = "https://api.mapbox.com/"

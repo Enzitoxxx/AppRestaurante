@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MyLocation
@@ -45,6 +46,7 @@ fun EmpleadoFormFields(
     onCorreoChange: (String) -> Unit,
     onDireccionChange: (String) -> Unit = {},
     onBuscarCoordenadasClick: () -> Unit = {},
+    onUsarUbicacionActualClick: () -> Unit = {},
     onRolChange: (String) -> Unit,
     onTurnoChange: (String) -> Unit = {},
     onAsignacionChange: (String) -> Unit = {},
@@ -131,7 +133,7 @@ fun EmpleadoFormFields(
 
             OutlinedButton(
                 onClick = onBuscarCoordenadasClick,
-                enabled = !state.estaCargando && !state.estaBuscandoCoordenadas && state.direccion.isNotBlank(),
+                enabled = !state.estaCargando && !state.estaBuscandoCoordenadas && !state.buscandoUbicacion && state.direccion.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (state.estaBuscandoCoordenadas) {
@@ -140,7 +142,7 @@ fun EmpleadoFormFields(
                         strokeWidth = 2.dp,
                         color = colors.primary
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.empleado_form_geocoding_buscando),
                         style = MaterialTheme.typography.labelLarge
@@ -151,9 +153,42 @@ fun EmpleadoFormFields(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.empleado_form_btn_buscar_coordenadas),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Botón "Usar mi ubicación actual" (GPS directo del dispositivo)
+            OutlinedButton(
+                onClick = onUsarUbicacionActualClick,
+                enabled = !state.estaCargando && !state.estaBuscandoCoordenadas && !state.buscandoUbicacion,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (state.buscandoUbicacion) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = colors.primary
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.empleado_form_obteniendo_ubicacion),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Outlined.MyLocation,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.empleado_form_btn_usar_mi_ubicacion),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

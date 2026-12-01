@@ -22,6 +22,7 @@ data class EmpleadoFormUiState(
     val esEdicion: Boolean = false,
     val estaCargando: Boolean = false,
     val estaBuscandoCoordenadas: Boolean = false,
+    val buscandoUbicacion: Boolean = false,
     val estaActivo: Boolean = true,
 
     // Errores de validación y geocodificación

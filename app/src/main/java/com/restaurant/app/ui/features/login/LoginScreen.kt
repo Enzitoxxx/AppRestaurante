@@ -38,16 +38,17 @@ import com.restaurant.app.ui.theme.AppTheme
  * - Escucha eventos únicos o de una sola vez ([LoginEvent]), como la navegación exitosa al completar el inicio de sesión.
  * - Delega la renderización visual a [LoginContent] siguiendo el patrón de diseño Stateful/Stateless.
  *
- * @param onLoginSuccess Callback que se ejecuta cuando el inicio de sesión es exitoso (ej. navegar a la pantalla principal/Home).
- * @param onForgotPasswordClick Callback para navegar a la pantalla de recuperación de contraseña.
- * @param onRegisterClick Callback para navegar a la pantalla de registro de nuevo usuario.
- * @param viewModel Instancia del [LoginViewModel] encargada de gestionar el estado y las acciones del login.
  */
+// Indica que esta función es un componente de interfaz gráfica (UI) de Jetpack Compose
 @Composable
 fun LoginScreen(
+    // Función callback que se ejecuta cuando el login es exitoso (para navegar al Home)
     onLoginSuccess: () -> Unit,
+    // Función callback que se ejecuta al presionar "Olvidé mi contraseña" (para navegar a recuperar clave)
     onForgotPasswordClick: () -> Unit,
+    // Función callback que se ejecuta al presionar "Registrarse" (para navegar a crear cuenta)
     onRegisterClick: () -> Unit,
+    // ViewModel de la pantalla; por defecto se obtiene o crea automáticamente con viewModel()
     viewModel: LoginViewModel = viewModel()
 ) {
     // Suscripción al estado de la interfaz de usuario observando cambios de forma segura ante el ciclo de vida

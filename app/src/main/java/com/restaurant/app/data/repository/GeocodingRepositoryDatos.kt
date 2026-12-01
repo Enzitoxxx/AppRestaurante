@@ -45,4 +45,29 @@ class GeocodingRepositoryDatos(
             Result.failure(ErrorGeocoding.ServicioNoDisponible)
         }
     }
+
+    override suspend fun direccionDesdeCoordenadas(latitud: Double, longitud: Double): Result<String> {
+        return try {
+            val respuesta = remoteDataSource.reverse(latitud, longitud)
+            val direccion = respuesta.features.firstNotNullOfOrNull { it.toDomain()?.direccionCompleta }
+            if (!direccion.isNullOrBlank()) {
+                Result.success(direccion)
+            } else {
+                Result.failure(ErrorGeocoding.SinResultados)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ErrorGeocoding) {
+            Result.failure(e)
+        } catch (e: HttpException) {
+            when (e.code()) {
+                401, 403 -> Result.failure(ErrorGeocoding.TokenInvalido)
+                else -> Result.failure(ErrorGeocoding.ServicioNoDisponible)
+            }
+        } catch (e: IOException) {
+            Result.failure(ErrorGeocoding.SinConexion)
+        } catch (e: Exception) {
+            Result.failure(ErrorGeocoding.ServicioNoDisponible)
+        }
+    }
 }

@@ -6,9 +6,11 @@ import com.restaurant.app.R
 import com.restaurant.app.data.Repositorios
 import com.restaurant.app.domain.model.Empleado
 import com.restaurant.app.domain.model.ErrorGeocoding
+import com.restaurant.app.domain.model.ErrorUbicacion
 import com.restaurant.app.domain.repository.GeocodingRepository
 import com.restaurant.app.domain.repository.MesaRepository
 import com.restaurant.app.domain.repository.PersonalRepository
+import com.restaurant.app.domain.repository.UbicacionRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +31,8 @@ import java.util.UUID
 class EmpleadoFormViewModel(
     private val repositorio: PersonalRepository = Repositorios.personal,
     private val mesaRepository: MesaRepository = Repositorios.mesas,
-    private val geocodingRepository: GeocodingRepository = Repositorios.geocoding
+    private val geocodingRepository: GeocodingRepository = Repositorios.geocoding,
+    private val ubicacionRepository: UbicacionRepository = Repositorios.ubicacion
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EmpleadoFormUiState())
@@ -133,6 +136,78 @@ class EmpleadoFormViewModel(
                         errorGeocoding = stringRes
                     )
                 }
+            }
+        }
+    }
+
+    /**
+     * El usuario tocó "Usar mi ubicación actual" cuando los permisos ya están concedidos.
+     */
+    fun onUsarUbicacionActualClick() {
+        obtenerUbicacionActual()
+    }
+
+    /**
+     * Recibe la respuesta del diálogo del sistema para la solicitud de permisos de ubicación.
+     * El ViewModel NO conoce android.Manifest ni Activity: solo recibe un booleano concedido.
+     */
+    fun onResultadoPermiso(concedido: Boolean, esPermanente: Boolean = false) {
+        if (concedido) {
+            obtenerUbicacionActual()
+        } else {
+            if (esPermanente) {
+                _events.trySend(EmpleadoFormEvent.MostrarMensajeConAjustes(R.string.ubicacion_error_permiso_permanente))
+            } else {
+                _events.trySend(EmpleadoFormEvent.MostrarMensaje(R.string.ubicacion_error_permiso_denegado))
+            }
+        }
+    }
+
+    private fun obtenerUbicacionActual() {
+        if (_uiState.value.buscandoUbicacion) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(buscandoUbicacion = true, errorGeocoding = null) }
+
+            val resultado = ubicacionRepository.obtenerUbicacionActual()
+
+            resultado.onSuccess { coordenadas ->
+                // Actualizamos las coordenadas en el UiState para que se muestre y centre el minimapa
+                _uiState.update {
+                    it.copy(
+                        latitud = coordenadas.latitud,
+                        longitud = coordenadas.longitud,
+                        buscandoUbicacion = false
+                    )
+                }
+
+                // Opcional: Reverse geocoding mediante Retrofit para obtener la dirección a partir de las coordenadas
+                val resReverse = geocodingRepository.direccionDesdeCoordenadas(
+                    coordenadas.latitud,
+                    coordenadas.longitud
+                )
+                resReverse.onSuccess { direccionObtenida ->
+                    _uiState.update { it.copy(direccion = direccionObtenida) }
+                }.onFailure { error ->
+                    // Si el reverse geocoding falla, NO se bloquea ni se borran las coordenadas
+                    val mensajeRes = when (error) {
+                        is ErrorGeocoding.SinConexion -> R.string.geocoding_error_sin_conexion
+                        is ErrorGeocoding.TokenInvalido -> R.string.geocoding_error_token_invalido
+                        else -> null
+                    }
+                    if (mensajeRes != null) {
+                        _events.send(EmpleadoFormEvent.MostrarMensaje(mensajeRes))
+                    }
+                }
+            }.onFailure { error ->
+                _uiState.update { it.copy(buscandoUbicacion = false) }
+                val mensajeRes = when (error) {
+                    is ErrorUbicacion.PermisoDenegado -> R.string.ubicacion_error_permiso_denegado
+                    is ErrorUbicacion.GpsApagado -> R.string.ubicacion_error_gps_apagado
+                    is ErrorUbicacion.SinUbicacion -> R.string.ubicacion_error_sin_ubicacion
+                    else -> R.string.ubicacion_error_desconocido
+                }
+                _events.send(EmpleadoFormEvent.MostrarMensaje(mensajeRes))
             }
         }
     }

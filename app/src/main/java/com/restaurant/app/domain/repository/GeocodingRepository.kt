@@ -16,4 +16,9 @@ interface GeocodingRepository {
      * a partir de un texto de dirección ingresado.
      */
     suspend fun buscarCoordenadas(direccion: String): Result<Coordenadas>
+
+    /**
+     * Obtiene el texto legible de la dirección a partir de las coordenadas (Reverse Geocoding).
+     */
+    suspend fun direccionDesdeCoordenadas(latitud: Double, longitud: Double): Result<String>
 }

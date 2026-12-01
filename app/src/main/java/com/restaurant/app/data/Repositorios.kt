@@ -1,6 +1,7 @@
 package com.restaurant.app.data
 
 import android.content.Context
+import com.restaurant.app.data.datasource.gps.UbicacionDataSource
 import com.restaurant.app.data.datasource.local.AppDatabase
 import com.restaurant.app.data.repository.AuthRepositoryDatos
 import com.restaurant.app.data.repository.GeocodingRepositoryDatos
@@ -8,12 +9,14 @@ import com.restaurant.app.data.repository.MesaRepositoryDatos
 import com.restaurant.app.data.repository.PedidoRepositoryDatos
 import com.restaurant.app.data.repository.PersonalRepositoryDatos
 import com.restaurant.app.data.repository.ProductoRepositoryDatos
+import com.restaurant.app.data.repository.UbicacionRepositoryDatos
 import com.restaurant.app.domain.repository.AuthRepository
 import com.restaurant.app.domain.repository.GeocodingRepository
 import com.restaurant.app.domain.repository.MesaRepository
 import com.restaurant.app.domain.repository.PedidoRepository
 import com.restaurant.app.domain.repository.PersonalRepository
 import com.restaurant.app.domain.repository.ProductoRepository
+import com.restaurant.app.domain.repository.UbicacionRepository
 
 /*
  * SERVICE LOCATOR (object Repositorios).
@@ -48,4 +51,8 @@ object Repositorios {
     val personal: PersonalRepository by lazy { PersonalRepositoryDatos(database.empleadoDao()) }
     val pedidos: PedidoRepository by lazy { PedidoRepositoryDatos() }
     val geocoding: GeocodingRepository by lazy { GeocodingRepositoryDatos() }
+    val ubicacion: UbicacionRepository by lazy {
+        check(::appContext.isInitialized) { "Repositorios.iniciar(context) debe llamarse en MainActivity antes de acceder a la capa de datos." }
+        UbicacionRepositoryDatos(UbicacionDataSource(appContext))
+    }
 }
